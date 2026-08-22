@@ -1,9 +1,11 @@
+const form = document.querySelector("form");
 const vl = document.getElementById("amount");
 const expense = document.getElementById("expense");
 const category = document.getElementById("category");
-const form = document.querySelector("form");
+
 const ul = document.querySelector("ul");
 const expQnt = document.querySelector("aside header p span");
+const tot = document.querySelector("aside header h2");
 
 let regex = /\D/g;
 
@@ -28,7 +30,7 @@ form.onsubmit = (e) => {
     expense: expense.value,
     category_id: category.value,
     category_name: category.options[category.selectedIndex].text,
-    amount: amount.value,
+    amount: vl.value,
     created_at: new Date(),
   };
 
@@ -65,7 +67,7 @@ function addNew(newExp) {
     div.append(strong, category);
 
     expIte.append(img, div, val, imgd);
-
+    formclear();
     ul.append(expIte);
     updt();
   } catch (error) {
@@ -78,8 +80,51 @@ function updt() {
   try {
     const items = ul.children;
     expQnt.textContent = `${items.length} ${items.length > 1 ? "despesas" : "despesa"}`;
+
+    let total = 0;
+
+    for (let item = 0; item < items.length; item++) {
+      const itensAmount = items[item].querySelector(".expense-amount");
+      let value = itensAmount.textContent
+        .replace(/[^\d,]/g, "")
+        .replace(",", ".");
+
+      value = parseFloat(value);
+      if (isNaN(value)) {
+        return alert("Nao foi possivel calcular o total.");
+      } else {
+        total += Number(value);
+      }
+    }
+
+    tot.textContent = total;
+
+    const formatSymbol = document.createElement("small");
+    formatSymbol.textContent = "R$";
+
+    total = formatBr(total).toUpperCase().replace("R$", "");
+    //limpa o html do elemento
+    tot.innerHTML = "";
+    // adiciona o simbolo e total
+    tot.append(formatSymbol, total);
   } catch (error) {
     console.log(error);
     alert("Deu erro");
   }
+}
+
+ul.addEventListener("click", function (e) {
+  if (e.target.classList.contains("remove-icon")) {
+    const item = e.target.closest(".expense");
+    item.remove();
+  }
+  updt();
+});
+
+function formclear() {
+  expense.value = "";
+  vl.value = "";
+  category.value = "";
+
+  expense.focus();
 }
